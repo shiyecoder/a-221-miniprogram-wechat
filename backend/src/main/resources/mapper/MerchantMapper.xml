@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.waimai.mapper.MerchantMapper">
+
+    <!-- 分页查询商家列表 -->
+    <select id="selectList" resultType="Merchant">
+        SELECT m.id, m.user_id, m.name, m.logo, m.phone, m.address, m.description, m.business_hours,
+               m.status, m.rating, m.monthly_sales, m.delivery_fee, m.min_price, m.create_time, m.update_time,
+               u.username
+        FROM merchant m
+        LEFT JOIN sys_user u ON m.user_id = u.id
+        <where>
+            <if test="name != null and name != ''">
+                AND m.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="status != null">
+                AND m.status = #{status}
+            </if>
+        </where>
+        ORDER BY m.create_time DESC
+    </select>
+
+    <!-- 根据ID查询商家 -->
+    <select id="selectById" resultType="Merchant">
+        SELECT id, user_id, name, logo, phone, address, description, business_hours,
+               status, rating, monthly_sales, delivery_fee, min_price, create_time, update_time
+        FROM merchant WHERE id = #{id}
+    </select>
+
+    <!-- 根据用户ID查询商家 -->
+    <select id="selectByUserId" resultType="Merchant">
+        SELECT id, user_id, name, logo, phone, address, description, business_hours,
+               status, rating, monthly_sales, delivery_fee, min_price, create_time, update_time
+        FROM merchant WHERE user_id = #{userId}
+    </select>
+
+    <!-- 新增商家 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO merchant (user_id, name, logo, phone, address, description, business_hours,
+                              status, rating, monthly_sales, delivery_fee, min_price, create_time, update_time)
+        VALUES (#{userId}, #{name}, #{logo}, #{phone}, #{address}, #{description}, #{businessHours},
+                #{status}, #{rating}, #{monthlySales}, #{deliveryFee}, #{minPrice}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新商家信息 -->
+    <update id="update">
+        UPDATE merchant
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="logo != null">logo = #{logo},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="businessHours != null">business_hours = #{businessHours},</if>
+            <if test="rating != null">rating = #{rating},</if>
+            <if test="deliveryFee != null">delivery_fee = #{deliveryFee},</if>
+            <if test="minPrice != null">min_price = #{minPrice},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新商家状态 -->
+    <update id="updateStatus">
+        UPDATE merchant SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 微信端：查询正常营业的商家列表 -->
+    <select id="selectWxList" resultType="Merchant">
+        SELECT id, user_id, name, logo, phone, address, description, business_hours,
+               status, rating, monthly_sales, delivery_fee, min_price, create_time, update_time
+        FROM merchant
+        WHERE status = 1
+        <if test="name != null and name != ''">
+            AND name LIKE CONCAT('%', #{name}, '%')
+        </if>
+        ORDER BY monthly_sales DESC
+    </select>
+
+    <!-- 统计商家总数 -->
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM merchant
+    </select>
+
+    <!-- 更新商家月销量 -->
+    <update id="updateMonthlySales">
+        UPDATE merchant SET monthly_sales = monthly_sales + #{increment}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.waimai.mapper.NoticeMapper">
+
+    <!-- 分页查询公告列表 -->
+    <select id="selectList" resultType="Notice">
+        SELECT id, title, content, status, create_time, update_time
+        FROM notice
+        <where>
+            <if test="title != null and title != ''">
+                AND title LIKE CONCAT('%', #{title}, '%')
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据ID查询公告 -->
+    <select id="selectById" resultType="Notice">
+        SELECT id, title, content, status, create_time, update_time
+        FROM notice WHERE id = #{id}
+    </select>
+
+    <!-- 新增公告 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notice (title, content, status, create_time, update_time)
+        VALUES (#{title}, #{content}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新公告 -->
+    <update id="update">
+        UPDATE notice
+        SET title = #{title}, content = #{content}, status = #{status}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除公告 -->
+    <delete id="deleteById">
+        DELETE FROM notice WHERE id = #{id}
+    </delete>
+
+    <!-- 查询已发布的公告 -->
+    <select id="selectPublished" resultType="Notice">
+        SELECT id, title, content, status, create_time, update_time
+        FROM notice WHERE status = 1
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

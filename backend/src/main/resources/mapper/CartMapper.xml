@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.waimai.mapper.CartMapper">
+
+    <!-- 查询用户购物车列表（含菜品信息） -->
+    <select id="selectByUserId" resultType="Cart">
+        SELECT c.id, c.user_id, c.merchant_id, c.food_id, c.quantity, c.create_time, c.update_time,
+               f.name AS food_name, f.image AS food_image, f.price AS food_price,
+               m.name AS merchant_name
+        FROM cart c
+        LEFT JOIN food f ON c.food_id = f.id
+        LEFT JOIN merchant m ON c.merchant_id = m.id
+        WHERE c.user_id = #{userId}
+        ORDER BY c.create_time DESC
+    </select>
+
+    <!-- 查询用户某商家的购物车列表 -->
+    <select id="selectByUserIdAndMerchantId" resultType="Cart">
+        SELECT c.id, c.user_id, c.merchant_id, c.food_id, c.quantity, c.create_time, c.update_time,
+               f.name AS food_name, f.image AS food_image, f.price AS food_price
+        FROM cart c
+        LEFT JOIN food f ON c.food_id = f.id
+        WHERE c.user_id = #{userId} AND c.merchant_id = #{merchantId}
+        ORDER BY c.create_time ASC
+    </select>
+
+    <!-- 查询购物车中是否已有该菜品 -->
+    <select id="selectByUserIdAndFoodId" resultType="Cart">
+        SELECT id, user_id, merchant_id, food_id, quantity, create_time, update_time
+        FROM cart WHERE user_id = #{userId} AND food_id = #{foodId}
+    </select>
+
+    <!-- 新增购物车记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO cart (user_id, merchant_id, food_id, quantity, create_time, update_time)
+        VALUES (#{userId}, #{merchantId}, #{foodId}, #{quantity}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新购物车数量 -->
+    <update id="updateQuantity">
+        UPDATE cart SET quantity = #{quantity}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 删除购物车记录 -->
+    <delete id="deleteById">
+        DELETE FROM cart WHERE id = #{id}
+    </delete>
+
+    <!-- 清空用户某商家的购物车 -->
+    <delete id="clearByUserIdAndMerchantId">
+        DELETE FROM cart WHERE user_id = #{userId} AND merchant_id = #{merchantId}
+    </delete>
+
+    <!-- 根据ID查询购物车 -->
+    <select id="selectById" resultType="Cart">
+        SELECT id, user_id, merchant_id, food_id, quantity, create_time, update_time
+        FROM cart WHERE id = #{id}
+    </select>
+
+</mapper>

@@ -1,0 +1,16 @@
+<view class="pay-password-page">
+  <view class="form-card card">
+    <view class="form-tip">请设置6位数字支付密码，用于充值和支付时验证身份</view>
+    <view class="form-group">
+      <text class="form-label">支付密码</text>
+      <input class="form-input" type="number" maxlength="6" password placeholder="请输入6位数字密码" bindinput="onPasswordInput" value="{{password}}" />
+    </view>
+    <view class="form-group">
+      <text class="form-label">确认密码</text>
+      <input class="form-input" type="number" maxlength="6" password placeholder="请再次输入密码" bindinput="onConfirmInput" value="{{confirmPassword}}" />
+    </view>
+  </view>
+  <view class="btn-wrap">
+    <button class="btn-primary submit-btn" bindtap="onSubmit">确认设置</button>
+  </view>
+</view>

@@ -1,0 +1,178 @@
+<wxs module="filters" src="../../utils/filters.wxs"></wxs>
+<view class="confirm-page">
+  <!-- 收货地址 -->
+  <view class="address-card card" bindtap="goSelectAddress">
+    <view class="address-info" wx:if="{{address}}">
+      <view class="address-top">
+        <text class="address-name">{{address.contactName}}</text>
+        <text class="address-phone">{{address.contactPhone}}</text>
+        <text class="tag tag-primary" wx:if="{{address.isDefault}}">默认</text>
+      </view>
+      <text class="address-detail ellipsis-2">{{address.address}}</text>
+    </view>
+    <view class="address-empty" wx:else>
+      <text>📍 请选择收货地址</text>
+    </view>
+    <text class="address-arrow">›</text>
+  </view>
+
+  <!-- 商品列表 -->
+  <view class="order-items card">
+    <view class="section-title">商品清单</view>
+    <view class="order-food-item" wx:for="{{cartItems}}" wx:key="id">
+      <image class="order-food-img" src="{{filters.imageUrl(item.image || item.foodImage)}}" mode="aspectFill" />
+      <view class="order-food-info">
+        <text class="order-food-name ellipsis">{{item.foodName || item.name}}</text>
+        <view class="order-food-bottom">
+          <text class="price">¥{{item.foodPrice || item.price}}</text>
+          <text class="order-food-qty">x{{item.quantity}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 优惠券 -->
+  <view class="coupon-card card" bindtap="toggleCouponPicker">
+    <text class="coupon-label">优惠券</text>
+    <view class="coupon-value">
+      <text class="coupon-text" wx:if="{{selectedCoupon}}">-¥{{selectedCoupon.discount}}</text>
+      <text class="coupon-text no-coupon" wx:elif="{{coupons.length > 0}}">{{coupons.length}}张可用</text>
+      <text class="coupon-text no-coupon" wx:else>暂无可用</text>
+      <text class="address-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 优惠券弹窗 -->
+  <view class="coupon-mask" wx:if="{{showCouponPicker}}" bindtap="toggleCouponPicker"></view>
+  <view class="coupon-popup" wx:if="{{showCouponPicker}}">
+    <view class="coupon-popup-header">
+      <text class="coupon-popup-close" bindtap="toggleCouponPicker">✕</text>
+      <view class="coupon-tabs">
+        <view class="coupon-tab {{couponTab === 0 ? 'active' : ''}}" bindtap="switchCouponTab" data-index="0">可用优惠券</view>
+        <view class="coupon-tab {{couponTab === 1 ? 'active' : ''}}" bindtap="switchCouponTab" data-index="1">领券中心</view>
+        <view class="coupon-tab {{couponTab === 2 ? 'active' : ''}}" bindtap="switchCouponTab" data-index="2">我的优惠券</view>
+      </view>
+    </view>
+
+    <!-- Tab 0: 可用优惠券（可直接选择抵扣） -->
+    <scroll-view scroll-y class="coupon-popup-list" wx:if="{{couponTab === 0}}">
+      <view class="coupon-popup-item" bindtap="clearCoupon">
+        <text class="coupon-item-name">不使用优惠券</text>
+      </view>
+      <view class="cp-card" wx:for="{{usableCoupons}}" wx:key="id" bindtap="selectCoupon" data-index="{{index}}">
+        <view class="cp-left">
+          <text class="cp-symbol">¥</text>
+          <text class="cp-amount">{{item.discount}}</text>
+        </view>
+        <view class="cp-right">
+          <text class="cp-name">{{item.couponName}}</text>
+          <text class="cp-cond">满{{item.threshold || 0}}可用</text>
+        </view>
+        <view class="cp-action use-btn">使用</view>
+      </view>
+      <view class="cp-empty" wx:if="{{usableCoupons.length === 0}}">
+        <text>暂无可用优惠券，去领券中心看看吧</text>
+      </view>
+    </scroll-view>
+
+    <!-- Tab 1: 领券中心 -->
+    <scroll-view scroll-y class="coupon-popup-list" wx:if="{{couponTab === 1}}">
+      <view class="cp-card" wx:for="{{availableCoupons}}" wx:key="id">
+        <view class="cp-left">
+          <text class="cp-symbol">¥</text>
+          <text class="cp-amount">{{item.discount}}</text>
+        </view>
+        <view class="cp-right">
+          <text class="cp-name">{{item.name}}</text>
+          <text class="cp-cond">满{{item.threshold || 0}}可用</text>
+          <text class="cp-desc">{{item.merchantName || '全平台可用'}}</text>
+        </view>
+        <view class="cp-action receive-btn" bindtap="receiveCoupon" data-id="{{item.id}}">领取</view>
+      </view>
+      <view class="cp-empty" wx:if="{{availableCoupons.length === 0}}">
+        <text>暂无可领取的优惠券</text>
+      </view>
+    </scroll-view>
+
+    <!-- Tab 2: 我的优惠券 -->
+    <scroll-view scroll-y class="coupon-popup-list" wx:if="{{couponTab === 2}}">
+      <view class="cp-card {{item.status !== 0 ? 'disabled' : ''}}" wx:for="{{allMyCoupons}}" wx:key="id">
+        <view class="cp-left">
+          <text class="cp-symbol">¥</text>
+          <text class="cp-amount">{{item.discount}}</text>
+        </view>
+        <view class="cp-right">
+          <text class="cp-name">{{item.couponName}}</text>
+          <text class="cp-cond">满{{item.threshold || 0}}可用</text>
+        </view>
+        <view class="cp-status" wx:if="{{item.status === 0}}">未使用</view>
+        <view class="cp-status used" wx:elif="{{item.status === 1}}">已使用</view>
+        <view class="cp-status used" wx:else>已过期</view>
+      </view>
+      <view class="cp-empty" wx:if="{{allMyCoupons.length === 0}}">
+        <text>暂无优惠券</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 备注 -->
+  <view class="remark-card card">
+    <text class="remark-label">备注</text>
+    <input class="remark-input" placeholder="口味、偏好等特殊要求" value="{{remark}}" bindinput="onRemarkInput" />
+  </view>
+
+  <!-- 价格明细 -->
+  <view class="price-detail card">
+    <view class="price-row">
+      <text>商品金额</text>
+      <text>¥{{foodTotal}}</text>
+    </view>
+    <view class="price-row">
+      <text>配送费</text>
+      <text>¥{{deliveryFee}}</text>
+    </view>
+    <view class="price-row" wx:if="{{selectedCoupon}}">
+      <text>优惠券</text>
+      <text class="discount-text">-¥{{couponDiscount}}</text>
+    </view>
+    <view class="price-total-row">
+      <text>实付金额</text>
+      <text class="price total-price">¥{{totalPrice}}</text>
+    </view>
+  </view>
+
+  <!-- 余额提示 -->
+  <view class="balance-info card">
+    <text class="balance-label">账户余额</text>
+    <text class="balance-value">¥{{balance}}</text>
+  </view>
+
+  <!-- 占位 -->
+  <view style="height: 140rpx;"></view>
+
+  <!-- 底部提交栏 -->
+  <view class="submit-bar safe-bottom">
+    <view class="submit-total">
+      <text>合计：</text>
+      <text class="price total-price">¥{{totalPrice}}</text>
+    </view>
+    <button class="submit-btn btn-primary" bindtap="submitOrder">确认支付</button>
+  </view>
+
+  <!-- 支付密码弹窗 -->
+  <view class="pay-mask" wx:if="{{showPasswordPopup}}" bindtap="closePasswordPopup"></view>
+  <view class="pay-popup" wx:if="{{showPasswordPopup}}">
+    <view class="pay-popup-header">
+      <text class="pay-popup-title">请输入支付密码</text>
+      <text class="pay-popup-close" bindtap="closePasswordPopup">✕</text>
+    </view>
+    <view class="pay-popup-amount">
+      <text class="pay-popup-amount-label">支付金额</text>
+      <text class="pay-popup-amount-value">¥{{totalPrice}}</text>
+    </view>
+    <view class="pay-popup-input-wrap">
+      <input class="pay-popup-input" type="number" password maxlength="6" focus="{{showPasswordPopup}}" placeholder="请输入6位支付密码" bindinput="onPayPasswordInput" value="{{payPassword}}" />
+    </view>
+    <button class="btn-primary pay-popup-btn" bindtap="confirmPay">确认支付</button>
+  </view>
+</view>

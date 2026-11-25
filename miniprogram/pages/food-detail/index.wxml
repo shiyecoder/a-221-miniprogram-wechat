@@ -1,0 +1,51 @@
+<!-- pages/food-detail/index.wxml - 菜品详情页 -->
+<wxs module="filters" src="../../utils/filters.wxs"></wxs>
+<view class="food-detail-page">
+  <!-- 菜品图片 -->
+  <view class="food-image-wrap">
+    <image class="food-image" src="{{filters.imageUrl(food.image)}}" mode="aspectFill" bindtap="previewImage" />
+  </view>
+
+  <!-- 菜品基本信息 -->
+  <view class="food-info card">
+    <text class="food-name">{{food.name}}</text>
+    <view class="food-price-row">
+      <view class="food-price-wrap">
+        <text class="price-symbol">¥</text>
+        <text class="food-current-price price">{{food.price}}</text>
+        <text class="food-original-price" wx:if="{{food.originalPrice}}">¥{{food.originalPrice}}</text>
+      </view>
+      <text class="food-sales-text">已售{{food.sales || 0}}份</text>
+    </view>
+    <view class="food-desc-row" wx:if="{{food.description}}">
+      <text class="food-desc-label">描述：</text>
+      <text class="food-desc-text">{{food.description}}</text>
+    </view>
+  </view>
+
+  <!-- 用户评价 -->
+  <view class="review-section card" wx:if="{{reviews.length > 0}}">
+    <view class="section-title-row">
+      <text class="section-title">用户评价</text>
+      <text class="review-count">共{{reviews.length}}条</text>
+    </view>
+    <view class="review-item" wx:for="{{reviews}}" wx:key="id">
+      <view class="review-header">
+        <text class="review-user">{{item.userNickname || '匿名用户'}}</text>
+        <view class="review-stars">
+          <text wx:for="{{5}}" wx:for-item="star" wx:for-index="starIdx" wx:key="starIdx" class="star">{{starIdx < item.rating ? '⭐' : '☆'}}</text>
+        </view>
+      </view>
+      <text class="review-content">{{item.content}}</text>
+      <text class="review-time">{{item.createTime}}</text>
+    </view>
+  </view>
+
+  <!-- 占位防止底部按钮遮挡 -->
+  <view style="height: 140rpx;"></view>
+
+  <!-- 底部加入购物车按钮 -->
+  <view class="bottom-bar safe-bottom">
+    <button class="add-cart-btn btn-primary" bindtap="addToCart">加入购物车</button>
+  </view>
+</view>

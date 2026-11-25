@@ -1,0 +1,11 @@
+var BASE = 'http://localhost:8082'
+
+function imageUrl(path) {
+  if (!path) return ''
+  if (path.indexOf('http') === 0) return path
+  return BASE + path
+}
+
+module.exports = {
+  imageUrl: imageUrl
+}

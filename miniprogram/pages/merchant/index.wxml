@@ -1,0 +1,98 @@
+<!-- pages/merchant/index.wxml - 商家详情页 -->
+<wxs module="filters" src="../../utils/filters.wxs"></wxs>
+<view class="merchant-page">
+  <!-- 商家头部信息 -->
+  <view class="merchant-header">
+    <image class="merchant-bg" src="{{filters.imageUrl(merchant.image || merchant.logo)}}" mode="aspectFill" />
+    <view class="merchant-overlay">
+      <view class="merchant-head-info">
+        <image class="merchant-avatar" src="{{filters.imageUrl(merchant.logo || merchant.image)}}" mode="aspectFill" />
+        <view class="merchant-head-detail">
+          <text class="merchant-head-name">{{merchant.name}}</text>
+          <view class="merchant-head-meta">
+            <text>⭐ {{merchant.rating || '5.0'}}</text>
+            <text class="meta-divider">|</text>
+            <text>月售 {{merchant.monthlySales || merchant.sales || 0}}</text>
+            <text class="meta-divider">|</text>
+            <text>{{merchant.deliveryTime || '30'}}分钟</text>
+          </view>
+          <text class="merchant-head-notice ellipsis">{{merchant.notice || '欢迎光临，祝您用餐愉快！'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 菜品区域：左分类 + 右菜品 -->
+  <view class="food-area">
+    <!-- 左侧分类栏 -->
+    <scroll-view scroll-y class="category-sidebar">
+      <view
+        class="sidebar-item {{currentCategoryIndex === index ? 'active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="id"
+        bindtap="onCategoryTap"
+        data-index="{{index}}"
+      >
+        <text>{{item.name}}</text>
+      </view>
+      <view class="sidebar-item" wx:if="{{categories.length === 0}}">
+        <text>全部</text>
+      </view>
+    </scroll-view>
+
+    <!-- 右侧菜品列表 -->
+    <scroll-view scroll-y class="food-list">
+      <view class="food-item" wx:for="{{foods}}" wx:key="id">
+        <image class="food-img" src="{{filters.imageUrl(item.image)}}" mode="aspectFill" bindtap="goFoodDetail" data-id="{{item.id}}" />
+        <view class="food-info">
+          <text class="food-name ellipsis" bindtap="goFoodDetail" data-id="{{item.id}}">{{item.name}}</text>
+          <text class="food-desc ellipsis">{{item.description || ''}}</text>
+          <text class="food-sales">月售{{item.sales || 0}}份</text>
+          <view class="food-bottom">
+            <view class="food-price-wrap">
+              <text class="price">¥{{item.price}}</text>
+              <text class="food-original-price" wx:if="{{item.originalPrice}}">¥{{item.originalPrice}}</text>
+            </view>
+            <view class="add-btn" bindtap="addToCart" data-food="{{item}}">+</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{foods.length === 0}}" class="food-empty">
+        <text>暂无菜品</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 购物车详情弹窗 -->
+  <view class="cart-mask" wx:if="{{showCartDetail}}" bindtap="closeCartDetail"></view>
+  <view class="cart-detail-popup" wx:if="{{showCartDetail}}">
+    <view class="cart-detail-header">
+      <text class="cart-detail-title">已选商品</text>
+    </view>
+    <scroll-view scroll-y class="cart-detail-list">
+      <view class="cart-detail-item" wx:for="{{cartItems}}" wx:key="id">
+        <text class="cart-food-name ellipsis">{{item.foodName || item.name}}</text>
+        <text class="cart-food-price price">¥{{item.foodPrice || item.price}}</text>
+        <text class="cart-food-qty">x{{item.quantity}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 底部购物车栏 -->
+  <view class="cart-bar safe-bottom">
+    <view class="cart-left" bindtap="toggleCartDetail">
+      <view class="cart-icon-wrap">
+        <text class="cart-icon">🛒</text>
+        <view class="cart-badge" wx:if="{{cartCount > 0}}">{{cartCount}}</view>
+      </view>
+      <view class="cart-price-info">
+        <text class="cart-total price" wx:if="{{cartCount > 0}}">¥{{cartTotal}}</text>
+        <text class="cart-empty-text" wx:else>未选购商品</text>
+      </view>
+    </view>
+    <view class="cart-btn {{cartCount > 0 ? 'active' : ''}}" bindtap="goCheckout">
+      去结算
+    </view>
+  </view>
+</view>

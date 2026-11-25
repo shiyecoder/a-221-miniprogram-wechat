@@ -1,0 +1,52 @@
+<!-- pages/review/index.wxml - 评价页（支持提交和查看模式） -->
+<view class="review-page">
+  <!-- 评分区域 -->
+  <view class="rating-card card">
+    <text class="rating-title">{{mode === 'view' ? '评分' : '请为本次服务打分'}}</text>
+    <view class="stars-wrap">
+      <view
+        class="star-item"
+        wx:for="{{stars}}"
+        wx:key="*this"
+        bindtap="onStarTap"
+        data-star="{{item}}"
+      >
+        <text class="star-icon {{rating >= item ? 'active' : ''}}">{{rating >= item ? '★' : '☆'}}</text>
+      </view>
+    </view>
+    <text class="rating-desc">{{rating === 5 ? '非常满意' : rating === 4 ? '满意' : rating === 3 ? '一般' : rating === 2 ? '较差' : '很差'}}</text>
+  </view>
+
+  <!-- 评价内容 -->
+  <view class="content-card card">
+    <text class="content-title">评价内容</text>
+    <block wx:if="{{mode === 'view'}}">
+      <view class="view-content">{{content || '暂无评价内容'}}</view>
+      <view class="review-time" wx:if="{{review.createTime}}">评价时间：{{review.createTime}}</view>
+    </block>
+    <block wx:else>
+      <textarea
+        class="content-textarea"
+        placeholder="说说你的感受，帮助其他用户做出更好的选择~"
+        value="{{content}}"
+        bindinput="onContentInput"
+        maxlength="500"
+        auto-height
+      />
+      <view class="content-count">
+        <text>{{content ? content.length : 0}}/500</text>
+      </view>
+    </block>
+  </view>
+
+  <!-- 商家回复（查看模式下显示） -->
+  <view class="reply-card card" wx:if="{{mode === 'view' && review.reply}}">
+    <text class="reply-title">商家回复</text>
+    <view class="reply-content">{{review.reply}}</view>
+  </view>
+
+  <!-- 提交按钮（仅编辑模式） -->
+  <view class="submit-wrap" wx:if="{{mode !== 'view'}}">
+    <button class="submit-btn btn-primary" bindtap="submitReview">提交评价</button>
+  </view>
+</view>

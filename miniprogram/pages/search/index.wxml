@@ -1,0 +1,62 @@
+<wxs module="filters" src="../../utils/filters.wxs"></wxs>
+<view class="search-page">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-wrap">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" placeholder="搜索菜品或商家" value="{{keyword}}" bindinput="onInput" bindconfirm="onSearch" focus="{{true}}" />
+      <text class="search-clear" wx:if="{{keyword}}" bindtap="onClear">✕</text>
+    </view>
+    <text class="search-btn" bindtap="onSearch">搜索</text>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <text>搜索中...</text>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view wx:elif="{{searched}}">
+    <!-- 匹配的商家 -->
+    <view class="result-section" wx:if="{{merchants.length > 0}}">
+      <view class="section-title">相关商家</view>
+      <view class="merchant-list">
+        <view class="merchant-card" wx:for="{{merchants}}" wx:key="id" bindtap="goMerchant" data-id="{{item.id}}">
+          <image class="merchant-logo" src="{{filters.imageUrl(item.logo || item.image)}}" mode="aspectFill" />
+          <view class="merchant-info">
+            <text class="merchant-name ellipsis">{{item.name}}</text>
+            <view class="merchant-meta">
+              <text class="merchant-score">⭐ {{item.rating || '5.0'}}</text>
+              <text class="merchant-sales">月售{{item.monthlySales || 0}}</text>
+            </view>
+            <text class="merchant-delivery">{{item.deliveryTime || '30'}}分钟 | 配送费¥{{item.deliveryFee || '0'}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 匹配的菜品 -->
+    <view class="result-section" wx:if="{{foods.length > 0}}">
+      <view class="section-title">相关菜品</view>
+      <view class="food-list">
+        <view class="food-card" wx:for="{{foods}}" wx:key="id" bindtap="goFoodDetail" data-id="{{item.id}}">
+          <image class="food-img" src="{{filters.imageUrl(item.image)}}" mode="aspectFill" />
+          <view class="food-info">
+            <text class="food-name ellipsis">{{item.name}}</text>
+            <text class="food-merchant">{{item.merchantName || ''}}</text>
+            <view class="food-bottom">
+              <text class="price">¥{{item.price}}</text>
+              <text class="food-sales">已售{{item.sales || 0}}份</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 无结果 -->
+    <view class="empty-wrap" wx:if="{{foods.length === 0 && merchants.length === 0}}">
+      <text class="empty-icon">🔍</text>
+      <text class="empty-text">未找到"{{keyword}}"相关结果</text>
+    </view>
+  </view>
+</view>

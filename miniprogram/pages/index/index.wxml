@@ -1,0 +1,92 @@
+<!-- pages/index/index.wxml - 首页 -->
+<wxs module="filters" src="../../utils/filters.wxs"></wxs>
+<view class="page-index">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-wrap">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" placeholder="搜索商家或菜品" value="{{keyword}}" bindinput="onSearchInput" bindconfirm="onSearch" />
+    </view>
+  </view>
+
+  <!-- 公告滚动 -->
+  <view class="notice-bar" wx:if="{{notices.length > 0}}">
+    <text class="notice-icon">📢</text>
+    <swiper class="notice-swiper" vertical autoplay circular interval="3000" duration="500">
+      <swiper-item wx:for="{{notices}}" wx:key="id">
+        <text class="notice-text ellipsis">{{item.title || item.content}}</text>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <!-- 轮播图 -->
+  <view class="banner-wrap" wx:if="{{banners.length > 0}}">
+    <swiper class="banner-swiper" indicator-dots autoplay circular interval="3000" duration="500">
+      <swiper-item wx:for="{{banners}}" wx:key="id" bindtap="onBannerTap" data-item="{{item}}">
+        <image class="banner-img" src="{{filters.imageUrl(item.image)}}" mode="aspectFill" />
+        <view class="banner-title-bar" wx:if="{{item.title}}">
+          <text class="banner-title">{{item.title}}</text>
+        </view>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <!-- 分类导航 -->
+  <view class="category-section">
+    <scroll-view scroll-x class="category-scroll" enable-flex>
+      <view class="category-item" wx:for="{{categories}}" wx:key="id" bindtap="onCategoryTap" data-item="{{item}}">
+        <view class="category-icon">{{item.icon}}</view>
+        <text class="category-name">{{item.name}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 热门菜品 -->
+  <view class="section" wx:if="{{hotFoods.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">🔥 热门推荐</text>
+    </view>
+    <scroll-view scroll-x class="hot-scroll" enable-flex>
+      <view class="hot-item" wx:for="{{hotFoods}}" wx:key="id" bindtap="goFoodDetail" data-id="{{item.id}}">
+        <image class="hot-img" src="{{filters.imageUrl(item.image)}}" mode="aspectFill" />
+        <text class="hot-name ellipsis">{{item.name}}</text>
+        <view class="hot-price">
+          <text class="price">¥{{item.price}}</text>
+          <text class="hot-sales">{{item.sales || 0}}份已售</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 推荐商家 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">推荐商家</text>
+    </view>
+    <view class="merchant-list">
+      <view class="merchant-card card" wx:for="{{merchants}}" wx:key="id" bindtap="goMerchant" data-id="{{item.id}}">
+        <view class="merchant-info">
+          <image class="merchant-logo" src="{{filters.imageUrl(item.logo || item.image)}}" mode="aspectFill" />
+          <view class="merchant-detail">
+            <text class="merchant-name ellipsis">{{item.name}}</text>
+            <view class="merchant-meta">
+              <text class="merchant-score">⭐ {{item.rating || '5.0'}}</text>
+              <text class="merchant-sales">月售{{item.monthlySales || item.sales || 0}}</text>
+            </view>
+            <view class="merchant-extra">
+              <text class="merchant-delivery">{{item.deliveryTime || '30'}}分钟 | 配送费¥{{item.deliveryFee || '0'}}</text>
+            </view>
+            <view class="merchant-tags" wx:if="{{item.tags}}">
+              <text class="tag tag-primary" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 无商家时的空状态 -->
+  <view wx:if="{{merchants.length === 0}}" class="empty-wrap">
+    <empty text="暂无商家" type="default" />
+  </view>
+</view>

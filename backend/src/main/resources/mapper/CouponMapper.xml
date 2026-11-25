@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.waimai.mapper.CouponMapper">
+
+    <!-- 分页查询优惠券列表（支持商家、名称、类型、状态筛选） -->
+    <select id="selectList" resultType="Coupon">
+        SELECT c.id, c.merchant_id, c.name, c.type, c.threshold, c.discount,
+               c.total_count, c.remain_count, c.start_time, c.end_time,
+               c.status, c.create_time, c.update_time,
+               m.name AS merchant_name
+        FROM coupon c
+        LEFT JOIN merchant m ON c.merchant_id = m.id
+        <where>
+            <if test="merchantId != null">AND c.merchant_id = #{merchantId}</if>
+            <if test="name != null and name != ''">AND c.name LIKE CONCAT('%', #{name}, '%')</if>
+            <if test="type != null">AND c.type = #{type}</if>
+            <if test="status != null">AND c.status = #{status}</if>
+        </where>
+        ORDER BY c.create_time DESC
+    </select>
+
+    <!-- 根据ID查询优惠券 -->
+    <select id="selectById" resultType="Coupon">
+        SELECT id, merchant_id, name, type, threshold, discount,
+               total_count, remain_count, start_time, end_time,
+               status, create_time, update_time
+        FROM coupon WHERE id = #{id}
+    </select>
+
+    <!-- 新增优惠券 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO coupon (merchant_id, name, type, threshold, discount, total_count, remain_count,
+                           start_time, end_time, status, create_time, update_time)
+        VALUES (#{merchantId}, #{name}, #{type}, #{threshold}, #{discount}, #{totalCount}, #{remainCount},
+                #{startTime}, #{endTime}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新优惠券 -->
+    <update id="update">
+        UPDATE coupon
+        SET name = #{name}, type = #{type}, threshold = #{threshold}, discount = #{discount},
+            total_count = #{totalCount}, remain_count = #{remainCount},
+            start_time = #{startTime}, end_time = #{endTime}, status = #{status}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新优惠券状态 -->
+    <update id="updateStatus">
+        UPDATE coupon SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 减少优惠券剩余数量 -->
+    <update id="decreaseRemainCount">
+        UPDATE coupon SET remain_count = remain_count - 1, update_time = NOW()
+        WHERE id = #{id} AND remain_count > 0
+    </update>
+
+    <!-- 微信端：查询可领取的优惠券（启用且有余量且在有效期内） -->
+    <select id="selectAvailable" resultType="Coupon">
+        SELECT c.id, c.merchant_id, c.name, c.type, c.threshold, c.discount,
+               c.total_count, c.remain_count, c.start_time, c.end_time,
+               c.status, c.create_time,
+               m.name AS merchant_name
+        FROM coupon c
+        LEFT JOIN merchant m ON c.merchant_id = m.id
+        WHERE c.status = 1 AND c.remain_count > 0 AND c.end_time > NOW()
+        <if test="merchantId != null">AND c.merchant_id = #{merchantId}</if>
+        ORDER BY c.create_time DESC
+    </select>
+
+    <!-- 查询用户是否已领取该优惠券 -->
+    <select id="countUserCoupon" resultType="int">
+        SELECT COUNT(*) FROM user_coupon WHERE user_id = #{userId} AND coupon_id = #{couponId}
+    </select>
+
+    <!-- 领取优惠券 -->
+    <insert id="insertUserCoupon" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_coupon (user_id, coupon_id, status, create_time)
+        VALUES (#{userId}, #{couponId}, 0, NOW())
+    </insert>
+
+    <!-- 查询用户的优惠券列表 -->
+    <select id="selectUserCoupons" resultType="UserCoupon">
+        SELECT uc.id, uc.user_id, uc.coupon_id, uc.status, uc.use_time, uc.order_id, uc.create_time,
+               c.name AS coupon_name, c.type AS coupon_type, c.threshold, c.discount, c.end_time,
+               m.name AS merchant_name
+        FROM user_coupon uc
+        LEFT JOIN coupon c ON uc.coupon_id = c.id
+        LEFT JOIN merchant m ON c.merchant_id = m.id
+        WHERE uc.user_id = #{userId}
+        <if test="status != null">AND uc.status = #{status}</if>
+        ORDER BY uc.create_time DESC
+    </select>
+
+    <!-- 使用优惠券 -->
+    <update id="useUserCoupon">
+        UPDATE user_coupon SET status = 1, use_time = NOW(), order_id = #{orderId}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除优惠券 -->
+    <delete id="deleteById">
+        DELETE FROM coupon WHERE id = #{id}
+    </delete>
+
+</mapper>

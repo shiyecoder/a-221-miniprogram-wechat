@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.waimai.mapper.BalanceRecordMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO balance_record (user_id, type, amount, before_balance, after_balance, order_id, description, create_time)
+        VALUES (#{userId}, #{type}, #{amount}, #{beforeBalance}, #{afterBalance}, #{orderId}, #{description}, NOW())
+    </insert>
+
+    <select id="selectByUserId" resultType="BalanceRecord">
+        SELECT id, user_id, type, amount, before_balance, after_balance, order_id, description, create_time
+        FROM balance_record
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

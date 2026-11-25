@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.waimai.mapper.ReviewMapper">
+
+    <!-- 分页查询评价列表（支持商家和评分筛选） -->
+    <select id="selectList" resultType="Review">
+        SELECT r.id, r.order_id, r.user_id, r.merchant_id, r.rating, r.content,
+               r.reply, r.reply_time, r.status, r.create_time, r.update_time,
+               wu.nickname AS user_nickname, wu.avatar AS user_avatar,
+               o.order_no AS order_no
+        FROM review r
+        LEFT JOIN wx_user wu ON r.user_id = wu.id
+        LEFT JOIN order_info o ON r.order_id = o.id
+        <where>
+            <if test="merchantId != null">AND r.merchant_id = #{merchantId}</if>
+            <if test="rating != null">AND r.rating = #{rating}</if>
+        </where>
+        ORDER BY r.create_time DESC
+    </select>
+
+    <!-- 根据ID查询评价 -->
+    <select id="selectById" resultType="Review">
+        SELECT r.id, r.order_id, r.user_id, r.merchant_id, r.rating, r.content,
+               r.reply, r.reply_time, r.status, r.create_time, r.update_time,
+               wu.nickname AS user_nickname, wu.avatar AS user_avatar
+        FROM review r
+        LEFT JOIN wx_user wu ON r.user_id = wu.id
+        WHERE r.id = #{id}
+    </select>
+
+    <!-- 新增评价 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO review (order_id, user_id, merchant_id, rating, content, status, create_time, update_time)
+        VALUES (#{orderId}, #{userId}, #{merchantId}, #{rating}, #{content}, 1, NOW(), NOW())
+    </insert>
+
+    <!-- 回复评价 -->
+    <update id="reply">
+        UPDATE review SET reply = #{reply}, reply_time = NOW(), update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 删除评价 -->
+    <delete id="deleteById">
+        DELETE FROM review WHERE id = #{id}
+    </delete>
+
+    <!-- 根据订单ID查询评价 -->
+    <select id="selectByOrderId" resultType="Review">
+        SELECT id, order_id, user_id, merchant_id, rating, content, reply, reply_time, status, create_time
+        FROM review WHERE order_id = #{orderId}
+    </select>
+
+    <!-- 批量查询已评价的订单ID -->
+    <select id="selectReviewedOrderIds" resultType="java.lang.Long">
+        SELECT order_id FROM review WHERE order_id IN
+        <foreach collection="orderIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 根据用户ID查询评价列表（微信端，含商家名称） -->
+    <select id="selectByUserId" resultType="Review">
+        SELECT r.id, r.order_id, r.user_id, r.merchant_id, r.rating, r.content,
+               r.reply, r.reply_time, r.status, r.create_time,
+               m.name AS merchant_name
+        FROM review r
+        LEFT JOIN merchant m ON r.merchant_id = m.id
+        WHERE r.user_id = #{userId}
+        ORDER BY r.create_time DESC
+    </select>
+
+    <!-- 根据商家ID查询评价列表（微信端） -->
+    <select id="selectByMerchantId" resultType="Review">
+        SELECT r.id, r.order_id, r.user_id, r.merchant_id, r.rating, r.content,
+               r.reply, r.reply_time, r.status, r.create_time,
+               wu.nickname AS user_nickname, wu.avatar AS user_avatar
+        FROM review r
+        LEFT JOIN wx_user wu ON r.user_id = wu.id
+        WHERE r.merchant_id = #{merchantId} AND r.status = 1
+        ORDER BY r.create_time DESC
+    </select>
+
+    <!-- 商家端：统计评价总数 -->
+    <select id="countByMerchant" resultType="int">
+        SELECT COUNT(*) FROM review WHERE merchant_id = #{merchantId}
+    </select>
+
+    <!-- 商家端：统计平均评分 -->
+    <select id="avgRatingByMerchant" resultType="java.lang.Double">
+        SELECT IFNULL(AVG(rating), 5.0) FROM review WHERE merchant_id = #{merchantId}
+    </select>
+
+    <!-- 商家端：最新评价列表 -->
+    <select id="selectRecentByMerchant" resultType="Review">
+        SELECT r.id, r.order_id, r.user_id, r.merchant_id, r.rating, r.content,
+               r.reply, r.create_time,
+               wu.nickname AS user_nickname, wu.avatar AS user_avatar
+        FROM review r
+        LEFT JOIN wx_user wu ON r.user_id = wu.id
+        WHERE r.merchant_id = #{merchantId}
+        ORDER BY r.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

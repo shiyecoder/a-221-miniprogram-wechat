@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.waimai.mapper.OrderInfoMapper">
+
+    <!-- 分页查询订单列表（后台管理） -->
+    <select id="selectList" resultType="OrderInfo">
+        SELECT o.id, o.order_no, o.user_id, o.merchant_id, o.address_id,
+               o.contact_name, o.contact_phone, o.delivery_address,
+               o.total_amount, o.delivery_fee, o.coupon_amount, o.pay_amount,
+               o.status, o.remark, o.pay_time, o.accept_time, o.deliver_time,
+               o.finish_time, o.cancel_time, o.cancel_reason,
+               o.create_time, o.update_time,
+               m.name AS merchant_name, m.logo AS merchant_logo,
+               wu.nickname AS user_nickname
+        FROM order_info o
+        LEFT JOIN merchant m ON o.merchant_id = m.id
+        LEFT JOIN wx_user wu ON o.user_id = wu.id
+        <where>
+            <if test="userId != null">AND o.user_id = #{userId}</if>
+            <if test="merchantId != null">AND o.merchant_id = #{merchantId}</if>
+            <if test="status != null">AND o.status = #{status}</if>
+            <if test="orderNo != null and orderNo != ''">AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')</if>
+            <if test="startDate != null and startDate != ''">AND o.create_time >= #{startDate}</if>
+            <if test="endDate != null and endDate != ''">AND o.create_time &lt;= #{endDate}</if>
+        </where>
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 根据ID查询订单详情 -->
+    <select id="selectById" resultType="OrderInfo">
+        SELECT o.id, o.order_no, o.user_id, o.merchant_id, o.address_id,
+               o.contact_name, o.contact_phone, o.delivery_address,
+               o.total_amount, o.delivery_fee, o.coupon_amount, o.pay_amount,
+               o.status, o.remark, o.pay_time, o.accept_time, o.deliver_time,
+               o.finish_time, o.cancel_time, o.cancel_reason,
+               o.create_time, o.update_time,
+               m.name AS merchant_name, m.logo AS merchant_logo,
+               wu.nickname AS user_nickname
+        FROM order_info o
+        LEFT JOIN merchant m ON o.merchant_id = m.id
+        LEFT JOIN wx_user wu ON o.user_id = wu.id
+        WHERE o.id = #{id}
+    </select>
+
+    <!-- 新增订单 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO order_info (order_no, user_id, merchant_id, address_id,
+                                contact_name, contact_phone, delivery_address,
+                                total_amount, delivery_fee, coupon_amount, pay_amount,
+                                status, remark, create_time, update_time)
+        VALUES (#{orderNo}, #{userId}, #{merchantId}, #{addressId},
+                #{contactName}, #{contactPhone}, #{deliveryAddress},
+                #{totalAmount}, #{deliveryFee}, #{couponAmount}, #{payAmount},
+                #{status}, #{remark}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新订单状态 -->
+    <update id="updateStatus">
+        UPDATE order_info SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 取消订单（状态设为5-已取消） -->
+    <update id="cancelOrder">
+        UPDATE order_info SET status = 5, cancel_reason = #{cancelReason}, cancel_time = NOW(), update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 支付订单 -->
+    <update id="payOrder">
+        UPDATE order_info SET status = 1, pay_time = NOW(), update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 接单 -->
+    <update id="acceptOrder">
+        UPDATE order_info SET status = 2, accept_time = NOW(), update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 配送（状态设为3-配送中） -->
+    <update id="deliverOrder">
+        UPDATE order_info SET status = 3, deliver_time = NOW(), update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 完成订单（状态设为4-已完成） -->
+    <update id="finishOrder">
+        UPDATE order_info SET status = 4, finish_time = NOW(), update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 微信端：查询用户订单列表 -->
+    <select id="selectByUserId" resultType="OrderInfo">
+        SELECT o.id, o.order_no, o.user_id, o.merchant_id, o.address_id,
+               o.contact_name, o.contact_phone, o.delivery_address,
+               o.total_amount, o.delivery_fee, o.coupon_amount, o.pay_amount,
+               o.status, o.remark, o.create_time, o.update_time,
+               m.name AS merchant_name, m.logo AS merchant_logo
+        FROM order_info o
+        LEFT JOIN merchant m ON o.merchant_id = m.id
+        WHERE o.user_id = #{userId}
+        <if test="status != null">AND o.status = #{status}</if>
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 统计今日订单数 -->
+    <select id="countTodayOrders" resultType="int">
+        SELECT COUNT(*) FROM order_info WHERE DATE(create_time) = CURDATE()
+    </select>
+
+    <!-- 统计今日营业额（已完成的订单，状态4） -->
+    <select id="sumTodayRevenue" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(pay_amount), 0) FROM order_info
+        WHERE DATE(create_time) = CURDATE() AND status = 4
+    </select>
+
+    <!-- 按小时统计今日订单趋势 -->
+    <select id="selectTodayOrderTrend" resultType="java.util.Map">
+        SELECT HOUR(create_time) AS hour, COUNT(*) AS count
+        FROM order_info
+        WHERE DATE(create_time) = CURDATE()
+        GROUP BY HOUR(create_time)
+        ORDER BY hour ASC
+    </select>
+
+    <!-- 按天统计本周营业额（已完成的订单，状态4） -->
+    <select id="selectWeeklyRevenue" resultType="java.util.Map">
+        SELECT DATE(create_time) AS date, IFNULL(SUM(pay_amount), 0) AS revenue
+        FROM order_info
+        WHERE create_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND status = 4
+        GROUP BY DATE(create_time)
+        ORDER BY date ASC
+    </select>
+
+    <!-- 统计各状态订单数量 -->
+    <select id="selectOrderStatusCount" resultType="java.util.Map">
+        SELECT status, COUNT(*) AS count
+        FROM order_info
+        GROUP BY status
+    </select>
+
+    <!-- 微信端：查询订单详情（含商家信息） -->
+    <select id="selectWxOrderDetail" resultType="OrderInfo">
+        SELECT o.id, o.order_no, o.user_id, o.merchant_id, o.address_id,
+               o.contact_name, o.contact_phone, o.delivery_address,
+               o.total_amount, o.delivery_fee, o.coupon_amount, o.pay_amount,
+               o.status, o.remark, o.pay_time, o.accept_time, o.deliver_time,
+               o.finish_time, o.cancel_time, o.cancel_reason,
+               o.create_time, o.update_time,
+               m.name AS merchant_name, m.logo AS merchant_logo
+        FROM order_info o
+        LEFT JOIN merchant m ON o.merchant_id = m.id
+        WHERE o.id = #{id}
+    </select>
+
+    <!-- 商家端：统计今日订单数 -->
+    <select id="countTodayOrdersByMerchant" resultType="int">
+        SELECT COUNT(*) FROM order_info
+        WHERE DATE(create_time) = CURDATE() AND merchant_id = #{merchantId}
+    </select>
+
+    <!-- 商家端：统计今日营业额 -->
+    <select id="sumTodayRevenueByMerchant" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(pay_amount), 0) FROM order_info
+        WHERE DATE(create_time) = CURDATE() AND status = 4 AND merchant_id = #{merchantId}
+    </select>
+
+    <!-- 商家端：按小时统计今日订单趋势 -->
+    <select id="selectTodayOrderTrendByMerchant" resultType="java.util.Map">
+        SELECT HOUR(create_time) AS hour, COUNT(*) AS count
+        FROM order_info
+        WHERE DATE(create_time) = CURDATE() AND merchant_id = #{merchantId}
+        GROUP BY HOUR(create_time)
+        ORDER BY hour ASC
+    </select>
+
+    <!-- 商家端：按天统计本周营业额 -->
+    <select id="selectWeeklyRevenueByMerchant" resultType="java.util.Map">
+        SELECT DATE(create_time) AS date, IFNULL(SUM(pay_amount), 0) AS revenue
+        FROM order_info
+        WHERE create_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+          AND status = 4 AND merchant_id = #{merchantId}
+        GROUP BY DATE(create_time)
+        ORDER BY date ASC
+    </select>
+
+    <!-- 商家端：统计各状态订单数量 -->
+    <select id="selectOrderStatusCountByMerchant" resultType="java.util.Map">
+        SELECT status, COUNT(*) AS count
+        FROM order_info
+        WHERE merchant_id = #{merchantId}
+        GROUP BY status
+    </select>
+
+    <!-- 商家端：统计待处理订单数 -->
+    <select id="countPendingOrdersByMerchant" resultType="int">
+        SELECT COUNT(*) FROM order_info
+        WHERE merchant_id = #{merchantId} AND status = 1
+    </select>
+
+</mapper>

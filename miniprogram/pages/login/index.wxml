@@ -1,0 +1,28 @@
+<!-- pages/login/index.wxml - 登录页 -->
+<view class="login-page">
+  <!-- 顶部Logo区域 -->
+  <view class="login-header">
+    <view class="logo-icon">🍽️</view>
+    <text class="app-name">外卖点餐</text>
+    <text class="app-desc">美味送到家</text>
+  </view>
+
+  <!-- 登录表单 -->
+  <view class="login-form card">
+    <view class="form-item">
+      <text class="form-icon">📱</text>
+      <input class="form-input" type="number" maxlength="11" placeholder="请输入手机号" value="{{phone}}" bindinput="onPhoneInput" />
+    </view>
+
+    <view class="login-tip">
+      <text>输入手机号即可快速登录，新用户自动注册</text>
+    </view>
+
+    <button class="login-btn btn-primary" bindtap="onLogin">登 录</button>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="login-footer">
+    <text class="footer-text">登录即表示同意《用户服务协议》</text>
+  </view>
+</view>

@@ -1,0 +1,5 @@
+<!-- 空状态组件 -->
+<view class="empty-container">
+  <view class="empty-icon">{{iconMap[type] || iconMap['default']}}</view>
+  <view class="empty-text">{{text}}</view>
+</view>

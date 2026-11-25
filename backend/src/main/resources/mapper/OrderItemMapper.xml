@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.waimai.mapper.OrderItemMapper">
+
+    <!-- 批量插入订单明细 -->
+    <insert id="batchInsert">
+        INSERT INTO order_item (order_id, food_id, food_name, food_image, price, quantity, subtotal, create_time)
+        VALUES
+        <foreach collection="items" item="item" separator=",">
+            (#{item.orderId}, #{item.foodId}, #{item.foodName}, #{item.foodImage},
+             #{item.price}, #{item.quantity}, #{item.subtotal}, NOW())
+        </foreach>
+    </insert>
+
+    <!-- 根据订单ID查询订单明细 -->
+    <select id="selectByOrderId" resultType="OrderItem">
+        SELECT id, order_id, food_id, food_name, food_image, price, quantity, subtotal, create_time
+        FROM order_item
+        WHERE order_id = #{orderId}
+    </select>
+
+</mapper>

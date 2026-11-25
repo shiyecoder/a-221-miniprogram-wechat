@@ -1,0 +1,84 @@
+.my-reviews-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding: 20rpx;
+}
+
+.review-card {
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.review-merchant {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.review-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.review-stars {
+  margin-bottom: 16rpx;
+}
+
+.review-stars .star {
+  font-size: 36rpx;
+  color: #ddd;
+  margin-right: 4rpx;
+}
+
+.review-stars .star.active {
+  color: #faad14;
+}
+
+.review-content {
+  font-size: 28rpx;
+  line-height: 1.6;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.review-reply {
+  background: #fff8f0;
+  padding: 16rpx 20rpx;
+  border-radius: 8rpx;
+  border-left: 6rpx solid #ff6600;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.reply-label {
+  color: #ff6600;
+  font-weight: bold;
+}
+
+.reply-text {
+  color: #666;
+}
+
+.empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 200rpx;
+}
+
+.empty-icon {
+  font-size: 100rpx;
+  margin-bottom: 20rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+}

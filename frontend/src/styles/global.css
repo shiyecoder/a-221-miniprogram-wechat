@@ -1,0 +1,86 @@
+/* ==================== 全局样式文件 ==================== */
+
+/* 重置默认样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #f0f2f5;
+  color: #303133;
+}
+
+/* Element Plus 主题色覆盖 —— 蓝色系，不使用紫色和橙色 */
+:root {
+  --el-color-primary: #1890ff;
+  --el-color-primary-light-3: #4daaf5;
+  --el-color-primary-light-5: #7ec2f8;
+  --el-color-primary-light-7: #b3dbfb;
+  --el-color-primary-light-8: #cce8fc;
+  --el-color-primary-light-9: #e6f4ff;
+  --el-color-primary-dark-2: #1280e0;
+  --el-color-success: #52c41a;
+  --el-color-warning: #faad14;
+  --el-color-danger: #f5222d;
+  --el-color-info: #909399;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f1f1f1;
+}
+
+/* 链接样式 */
+a {
+  color: #1890ff;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #40a9ff;
+}
+
+/* 卡片统一阴影 */
+.el-card {
+  border-radius: 4px;
+}
+
+/* 分页器居右 */
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding: 4px 0;
+}
+
+/* 搜索表单容器 */
+.search-form {
+  margin-bottom: 16px;
+}
+
+/* 表格操作按钮间距 */
+.table-actions .el-button {
+  margin-left: 0;
+  padding: 4px 8px;
+}

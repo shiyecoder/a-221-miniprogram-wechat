@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.waimai.mapper.FoodMapper">
+
+    <!-- 分页查询菜品列表 -->
+    <select id="selectList" resultType="Food">
+        SELECT f.id, f.merchant_id, f.category_id, f.name, f.image, f.price, f.original_price,
+               f.description, f.stock, f.sales, f.status, f.create_time, f.update_time,
+               fc.name AS category_name, m.name AS merchant_name
+        FROM food f
+        LEFT JOIN food_category fc ON f.category_id = fc.id
+        LEFT JOIN merchant m ON f.merchant_id = m.id
+        <where>
+            <if test="merchantId != null">AND f.merchant_id = #{merchantId}</if>
+            <if test="categoryId != null">AND f.category_id = #{categoryId}</if>
+            <if test="name != null and name != ''">AND f.name LIKE CONCAT('%', #{name}, '%')</if>
+            <if test="status != null">AND f.status = #{status}</if>
+        </where>
+        ORDER BY f.create_time DESC
+    </select>
+
+    <!-- 根据ID查询菜品 -->
+    <select id="selectById" resultType="Food">
+        SELECT f.id, f.merchant_id, f.category_id, f.name, f.image, f.price, f.original_price,
+               f.description, f.stock, f.sales, f.status, f.create_time, f.update_time,
+               fc.name AS category_name, m.name AS merchant_name
+        FROM food f
+        LEFT JOIN food_category fc ON f.category_id = fc.id
+        LEFT JOIN merchant m ON f.merchant_id = m.id
+        WHERE f.id = #{id}
+    </select>
+
+    <!-- 新增菜品 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO food (merchant_id, category_id, name, image, price, original_price, description, stock, sales, status, create_time, update_time)
+        VALUES (#{merchantId}, #{categoryId}, #{name}, #{image}, #{price}, #{originalPrice}, #{description}, #{stock}, #{sales}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新菜品 -->
+    <update id="update">
+        UPDATE food
+        <set>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="originalPrice != null">original_price = #{originalPrice},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="stock != null">stock = #{stock},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新菜品状态 -->
+    <update id="updateStatus">
+        UPDATE food SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 删除菜品 -->
+    <delete id="deleteById">
+        DELETE FROM food WHERE id = #{id}
+    </delete>
+
+    <!-- 微信端：按商家和分类查询上架菜品 -->
+    <select id="selectWxList" resultType="Food">
+        SELECT id, merchant_id, category_id, name, image, price, original_price, description, stock, sales, status
+        FROM food
+        WHERE merchant_id = #{merchantId} AND status = 1
+        <if test="categoryId != null">AND category_id = #{categoryId}</if>
+        ORDER BY sales DESC
+    </select>
+
+    <!-- 微信端：按关键字搜索上架菜品（跨商家，匹配菜品名/描述/分类名） -->
+    <select id="selectWxSearch" resultType="Food">
+        SELECT f.id, f.merchant_id, f.category_id, f.name, f.image, f.price, f.original_price,
+               f.description, f.stock, f.sales, f.status, m.name AS merchant_name
+        FROM food f
+        LEFT JOIN merchant m ON f.merchant_id = m.id
+        LEFT JOIN food_category fc ON f.category_id = fc.id
+        WHERE f.status = 1 AND m.status = 1
+        <if test="keyword != null and keyword != ''">
+            AND (f.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR f.description LIKE CONCAT('%', #{keyword}, '%')
+                 OR fc.name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY f.sales DESC
+        LIMIT 50
+    </select>
+
+    <!-- 微信端：查询热门菜品 -->
+    <select id="selectHotFoods" resultType="Food">
+        SELECT f.id, f.merchant_id, f.category_id, f.name, f.image, f.price, f.original_price,
+               f.description, f.stock, f.sales, f.status, m.name AS merchant_name
+        FROM food f
+        LEFT JOIN merchant m ON f.merchant_id = m.id
+        WHERE f.status = 1 AND m.status = 1
+        ORDER BY f.sales DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 更新菜品销量 -->
+    <update id="updateSales">
+        UPDATE food SET sales = sales + #{increment}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 减少菜品库存 -->
+    <update id="decreaseStock">
+        UPDATE food SET stock = stock - #{quantity}, update_time = NOW() WHERE id = #{id} AND stock >= #{quantity}
+    </update>
+
+    <!-- 查询各分类销售额 -->
+    <select id="selectCategorySales" resultType="java.util.Map">
+        SELECT fc.name AS categoryName, IFNULL(SUM(oi.subtotal), 0) AS totalSales
+        FROM food_category fc
+        LEFT JOIN food f ON fc.id = f.category_id
+        LEFT JOIN order_item oi ON f.id = oi.food_id
+        GROUP BY fc.id, fc.name
+        ORDER BY totalSales DESC
+        LIMIT 10
+    </select>
+
+    <!-- 查询热销菜品排行 -->
+    <select id="selectHotFoodRank" resultType="java.util.Map">
+        SELECT f.name AS foodName, f.sales AS totalSales, f.image
+        FROM food f
+        WHERE f.status = 1
+        ORDER BY f.sales DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 商家端：查询各分类销售额 -->
+    <select id="selectCategorySalesByMerchant" resultType="java.util.Map">
+        SELECT fc.name AS categoryName, IFNULL(SUM(oi.subtotal), 0) AS totalSales
+        FROM food_category fc
+        LEFT JOIN food f ON fc.id = f.category_id AND f.merchant_id = #{merchantId}
+        LEFT JOIN order_item oi ON f.id = oi.food_id
+        WHERE fc.merchant_id = #{merchantId}
+        GROUP BY fc.id, fc.name
+        ORDER BY totalSales DESC
+    </select>
+
+    <!-- 商家端：查询热销菜品排行 -->
+    <select id="selectHotFoodRankByMerchant" resultType="java.util.Map">
+        SELECT f.name AS foodName, f.sales AS totalSales, f.image
+        FROM food f
+        WHERE f.merchant_id = #{merchantId} AND f.status = 1
+        ORDER BY f.sales DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 商家端：统计菜品总数 -->
+    <select id="countByMerchant" resultType="int">
+        SELECT COUNT(*) FROM food WHERE merchant_id = #{merchantId}
+    </select>
+
+</mapper>

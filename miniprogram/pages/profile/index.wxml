@@ -1,0 +1,55 @@
+<wxs module="filters" src="../../utils/filters.wxs"></wxs>
+<view class="profile-page">
+  <!-- 用户信息头部 -->
+  <view class="profile-header">
+    <view class="user-info" bindtap="{{isLogin ? '' : 'goLogin'}}">
+      <view class="avatar-wrap">
+        <text class="avatar-text" wx:if="{{!userInfo || !userInfo.avatar}}">👤</text>
+        <image class="avatar-img" wx:else src="{{filters.imageUrl(userInfo.avatar)}}" mode="aspectFill" />
+      </view>
+      <view class="user-detail">
+        <text class="user-name" wx:if="{{isLogin}}">{{userInfo.nickname || userInfo.name || userInfo.phone || '用户'}}</text>
+        <text class="user-name login-hint" wx:else>点击登录</text>
+        <text class="user-phone" wx:if="{{isLogin && userInfo.phone}}">{{userInfo.phone}}</text>
+      </view>
+    </view>
+    <!-- 余额卡片 -->
+    <view class="balance-card" wx:if="{{isLogin}}" bindtap="goRecharge">
+      <view class="balance-left">
+        <text class="balance-label">账户余额</text>
+        <text class="balance-amount">¥{{balance}}</text>
+      </view>
+      <view class="balance-right">
+        <text class="recharge-btn-text">充值</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单快捷入口 -->
+  <view class="order-shortcuts card">
+    <view class="shortcuts-header">
+      <text class="shortcuts-title">我的订单</text>
+      <view class="shortcuts-more" bindtap="onMenuTap" data-item="{{menuList[0]}}">
+        <text>全部订单</text>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+    <view class="shortcuts-list">
+      <view class="shortcut-item" wx:for="{{orderShortcuts}}" wx:key="status" bindtap="goOrderByStatus" data-status="{{item.status}}">
+        <text class="shortcut-icon">{{item.icon}}</text>
+        <text class="shortcut-title">{{item.title}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 菜单列表 -->
+  <view class="menu-card card">
+    <view class="menu-item" wx:for="{{menuList}}" wx:key="id" bindtap="onMenuTap" data-item="{{item}}">
+      <view class="menu-left">
+        <text class="menu-icon">{{item.icon}}</text>
+        <text class="menu-title">{{item.title}}</text>
+      </view>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+</view>

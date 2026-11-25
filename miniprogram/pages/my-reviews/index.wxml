@@ -1,0 +1,21 @@
+<view class="my-reviews-page">
+  <view class="review-card card" wx:for="{{reviews}}" wx:key="id" bindtap="goOrderDetail" data-orderid="{{item.orderId}}">
+    <view class="review-header">
+      <text class="review-merchant">{{item.merchantName || '商家'}}</text>
+      <text class="review-time">{{item.createTimeText}}</text>
+    </view>
+    <view class="review-stars">
+      <text wx:for="{{item.starsArr}}" wx:for-item="s" wx:key="*this" class="star {{item.rating >= s ? 'active' : ''}}">{{item.rating >= s ? '★' : '☆'}}</text>
+    </view>
+    <view class="review-content">{{item.content}}</view>
+    <view class="review-reply" wx:if="{{item.reply}}">
+      <text class="reply-label">商家回复：</text>
+      <text class="reply-text">{{item.reply}}</text>
+    </view>
+  </view>
+
+  <view class="empty-wrap" wx:if="{{isEmpty && !loading}}">
+    <text class="empty-icon">📝</text>
+    <text class="empty-text">暂无评价</text>
+  </view>
+</view>

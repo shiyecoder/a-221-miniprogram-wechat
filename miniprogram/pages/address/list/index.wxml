@@ -1,0 +1,38 @@
+<!-- pages/address/list/index.wxml - 地址列表页 -->
+<view class="address-list-page">
+  <!-- 地址列表 -->
+  <view class="address-item card" wx:for="{{addresses}}" wx:key="id">
+    <view class="address-content" bindtap="selectAddress" data-item="{{item}}">
+      <view class="address-user">
+        <text class="address-name">{{item.contactName}}</text>
+        <text class="address-phone">{{item.contactPhone}}</text>
+        <text class="tag tag-primary" wx:if="{{item.isDefault}}">默认</text>
+      </view>
+      <text class="address-detail">{{item.address}}</text>
+    </view>
+    <view class="address-actions">
+      <view class="address-action" bindtap="setDefault" data-id="{{item.id}}" wx:if="{{!item.isDefault}}">
+        <text class="action-icon">📌</text>
+        <text class="action-text">设为默认</text>
+      </view>
+      <view class="address-action" bindtap="editAddress" data-id="{{item.id}}">
+        <text class="action-icon">✏️</text>
+        <text class="action-text">编辑</text>
+      </view>
+      <view class="address-action" bindtap="deleteAddress" data-id="{{item.id}}">
+        <text class="action-icon">🗑️</text>
+        <text class="action-text">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:if="{{isEmpty}}">
+    <empty text="暂无收货地址" type="address" />
+  </view>
+
+  <!-- 新增地址按钮 -->
+  <view class="add-address-wrap safe-bottom">
+    <button class="add-address-btn btn-primary" bindtap="addAddress">+ 新增收货地址</button>
+  </view>
+</view>

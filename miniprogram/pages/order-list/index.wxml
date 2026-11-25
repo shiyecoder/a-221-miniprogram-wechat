@@ -1,0 +1,74 @@
+<!-- pages/order-list/index.wxml - 订单列表页 -->
+<wxs module="filters" src="../../utils/filters.wxs"></wxs>
+<view class="order-list-page">
+  <!-- 状态选项卡 -->
+  <view class="status-tabs">
+    <scroll-view scroll-x class="tabs-scroll" enable-flex>
+      <view
+        class="tab-item {{currentTab === index ? 'active' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="key"
+        bindtap="switchTab"
+        data-index="{{index}}"
+      >
+        <text>{{item.name}}</text>
+        <view class="tab-line" wx:if="{{currentTab === index}}"></view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 订单列表 -->
+  <view class="order-content">
+    <view class="order-card card" wx:for="{{orders}}" wx:key="id">
+      <!-- 订单头部 -->
+      <view class="order-header" bindtap="goOrderDetail" data-id="{{item.id}}">
+        <text class="order-merchant-name">{{item.merchantName || '商家'}}</text>
+        <text class="order-status {{item.status === 0 ? 'status-pending' : item.status === 4 ? 'status-done' : 'status-active'}}">{{item.statusText}}</text>
+      </view>
+
+      <!-- 订单商品 -->
+      <view class="order-foods" bindtap="goOrderDetail" data-id="{{item.id}}">
+        <view class="order-food-item" wx:for="{{item.items || item.orderItems}}" wx:for-item="food" wx:key="id">
+          <image class="order-food-img" src="{{filters.imageUrl(food.image || food.foodImage)}}" mode="aspectFill" />
+          <view class="order-food-detail">
+            <text class="order-food-name ellipsis">{{food.foodName || food.name}}</text>
+            <text class="order-food-qty">x{{food.quantity}}</text>
+          </view>
+          <text class="order-food-price price">¥{{food.price}}</text>
+        </view>
+      </view>
+
+      <!-- 订单底部 -->
+      <view class="order-footer">
+        <view class="order-total-info">
+          <text class="order-time">{{item.createTimeText}}</text>
+          <text class="order-total">合计：<text class="price">¥{{item.totalAmount || item.totalPrice}}</text></text>
+        </view>
+
+        <!-- 操作按钮 -->
+        <view class="order-actions">
+          <!-- 待支付 -->
+          <block wx:if="{{item.status === 0}}">
+            <view class="action-btn cancel" bindtap="cancelOrder" data-id="{{item.id}}">取消订单</view>
+            <view class="action-btn pay" bindtap="payOrder" data-id="{{item.id}}">去支付</view>
+          </block>
+          <!-- 已完成 -->
+          <block wx:elif="{{item.status === 4}}">
+            <view class="action-btn reorder" bindtap="reorder" data-merchantid="{{item.merchantId}}">再来一单</view>
+            <view class="action-btn review" wx:if="{{!item.reviewed}}" bindtap="goReview" data-id="{{item.id}}" data-merchantid="{{item.merchantId}}">评价</view>
+            <view class="action-btn detail" wx:else bindtap="viewReview" data-id="{{item.id}}">查看评价</view>
+          </block>
+          <!-- 其他状态 -->
+          <block wx:else>
+            <view class="action-btn detail" bindtap="goOrderDetail" data-id="{{item.id}}">查看详情</view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:if="{{isEmpty}}">
+      <empty text="暂无订单" type="order" />
+    </view>
+  </view>
+</view>
